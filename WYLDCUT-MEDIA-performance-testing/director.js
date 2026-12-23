@@ -36,16 +36,23 @@ const openingMask=$('.opening-mask'),openingDarkness=$('#opening-darkness');
 let openingWidth=innerWidth,openingHeight=innerHeight;
 function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;dirty.add('opening');request();}
 addEventListener('resize',measureOpening);
-let lastMask='';
+let lastMask='',maskImage=new Image(),maskReady=false;
+const maskContext=openingDarkness.getContext('2d');
+maskImage.onload=()=>{maskReady=true;lastMask='';dirty.add('opening');request();};
+maskImage.src='assets/wyldcut-alpha-mask.png';
 function renderOpeningMask(p){
  const a=ease(range(p,.05,.38)),alpha=1-ease(range(p,.20,.48));
  const width=Math.min(openingWidth*(openingWidth<=720?.90:.85),1500)*(1+a*3.5);
- const key=width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4);
+ const key=openingWidth+':'+openingHeight+':'+width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4)+':'+maskReady;
  if(key===lastMask)return;lastMask=key;
- openingDarkness.style.setProperty('--logo-width',width.toFixed(2)+'px');
- openingDarkness.style.transform='rotate('+(-2*a)+'deg)';
- openingDarkness.style.opacity=String(alpha);
  openingMask.style.visibility=alpha<.005?'hidden':'visible';
+ openingMask.style.opacity=String(alpha);
+ if(alpha<.005||!maskContext)return;
+ const w=Math.max(1,Math.round(openingWidth)),h=Math.max(1,Math.round(openingHeight));
+ if(openingDarkness.width!==w)openingDarkness.width=w;
+ if(openingDarkness.height!==h)openingDarkness.height=h;
+ const ctx=maskContext;ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,w,h);ctx.fillStyle='#10110f';ctx.fillRect(0,0,w,h);
+ if(maskReady){const mh=width*maskImage.naturalHeight/maskImage.naturalWidth;ctx.globalCompositeOperation='destination-out';ctx.translate(w/2,h/2);ctx.rotate(-2*a*Math.PI/180);ctx.drawImage(maskImage,-width/2,-mh/2,width,mh);ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';}
 }
 const visibleSections=new Set(),blocked=new Set(),pending=new Set(),retryAfter=new WeakMap();
 const backgroundVideos=[heroVideo,reelPreview];
