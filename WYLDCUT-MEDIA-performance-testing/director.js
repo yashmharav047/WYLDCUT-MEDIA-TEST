@@ -34,7 +34,7 @@ document.fonts?.ready.then(measureWork);
 const heroVideo=$('#hero-video'),reelPreview=$('#reel-preview');
 const openingMask=$('.opening-mask'),openingDarkness=$('#opening-darkness');
 let openingWidth=innerWidth,openingHeight=innerHeight;
-function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;dirty.add('opening');request();}
+function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;openingDarkness.style.setProperty('--logo-width',Math.min(openingWidth*(openingWidth<=720?.90:.85),1500)+'px');dirty.add('opening');request();}
 addEventListener('resize',measureOpening);
 let lastMask='';
 function renderOpeningMask(p){
@@ -42,8 +42,7 @@ function renderOpeningMask(p){
  const width=Math.min(openingWidth*(openingWidth<=720?.90:.85),1500)*(1+a*3.5);
  const key=width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4);
  if(key===lastMask)return;lastMask=key;
- openingDarkness.style.setProperty('--logo-width',width.toFixed(2)+'px');
- openingDarkness.style.transform='rotate('+(-2*a)+'deg)';
+ openingDarkness.style.transform='rotate('+(-2*a)+'deg) scale('+(1+a*3.5)+')';
  openingDarkness.style.opacity=String(alpha);
  openingMask.style.visibility=alpha<.005?'hidden':'visible';
 }
