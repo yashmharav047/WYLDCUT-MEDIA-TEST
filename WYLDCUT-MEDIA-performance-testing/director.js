@@ -32,17 +32,18 @@ document.fonts?.ready.then(measureWork);
 
 // Keep one live video in a stationary full-screen layer.
 const heroVideo=$('#hero-video'),reelPreview=$('#reel-preview');
-const openingMask=$('.opening-mask'),openingDarkness=$('#opening-darkness'),openingLogo=$('#opening-logo-shape');
+const openingMask=$('.opening-mask'),openingDarkness=$('#opening-darkness');
 let openingWidth=innerWidth,openingHeight=innerHeight;
-function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;lastMask='';dirty.add('opening');request();}
+function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;dirty.add('opening');request();}
 addEventListener('resize',measureOpening);
 let lastMask='';
 function renderOpeningMask(p){
  const a=ease(range(p,.05,.38)),alpha=1-ease(range(p,.20,.48));
  const width=Math.min(openingWidth*(openingWidth<=720?.90:.85),1500)*(1+a*3.5);
- const key=openingWidth+':'+openingHeight+':'+width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4);
+ const key=width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4);
  if(key===lastMask)return;lastMask=key;
- openingLogo.setAttribute('transform','translate('+openingWidth/2+' '+openingHeight/2+') rotate('+(-2*a)+') scale('+width/600+')');
+ openingDarkness.style.setProperty('--logo-width',width.toFixed(2)+'px');
+ openingDarkness.style.transform='rotate('+(-2*a)+'deg)';
  openingDarkness.style.opacity=String(alpha);
  openingMask.style.visibility=alpha<.005?'hidden':'visible';
 }
@@ -79,7 +80,7 @@ function syncMedia(){
 }
 for(const v of backgroundVideos){
  v.defaultMuted=true;v.muted=true;v.playsInline=true;
- if(v===heroVideo){v.classList.add('ready');v.addEventListener('loadeddata',()=>v.classList.add('ready'));}
+ if(v===heroVideo&&!v.paused)v.classList.add('ready');
  v.addEventListener('playing',()=>{if(!wanted(v)){v.pause();return;}v.classList.add('ready');});
  v.addEventListener('canplay',syncMedia);
  v.addEventListener('pause',()=>{if(wanted(v))retryAfter.set(v,performance.now()+250);});
@@ -230,6 +231,6 @@ $$('.dialog-close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog'
 $('#enquiry').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);const txt=['WYLDCUT MEDIA enquiry draft','Name: '+d.get('name'),'Email: '+d.get('email'),'Company: '+d.get('company'),'Type: '+d.getAll('type').join(', '),'Project: '+d.get('project')].join('\n');const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='wyldcut-enquiry.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('#form-status').textContent='Enquiry draft saved. No email was sent.';});
 const start=performance.now();setInterval(()=>{if(!motion||document.hidden||!visibleSections.has(home))return;const t=(performance.now()-start)/1000;$('#timecode').textContent=num(Math.floor(t/3600))+':'+num(Math.floor(t/60)%60)+':'+num(Math.floor(t)%60)+':'+num(Math.floor(t*24)%24);},250);
 if(motion&&!document.hidden&&home.getBoundingClientRect().bottom>0&&home.getBoundingClientRect().top<innerHeight)visibleSections.add(home);
-measureOpening();setMotion(motion);request();
+setMotion(motion);request();
 document.fonts?.ready.then(()=>{if(hasGSAP&&motion)ScrollTrigger.refresh();request();});
 })();

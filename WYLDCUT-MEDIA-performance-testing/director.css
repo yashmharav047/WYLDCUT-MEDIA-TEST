@@ -33,17 +33,4 @@ html,body{overflow-anchor:none}
 .no-motion .opening-static-logo{display:block;position:absolute;z-index:4;top:25%;left:50%;width:min(55vw,975px);transform:translate(-50%,-50%);opacity:.8;pointer-events:none}
 
 /* Inverse alpha cutout: opaque field minus original logo alpha. */
-
-
-/* V6: fixed alpha texture; animate the overlay transform, not mask dimensions. */
-
-
-.no-motion .opening-mask{display:block;}
-.no-motion .opening-static-logo{display:none;}
-.no-motion #opening-darkness{transform:none!important;opacity:1!important;}
-.no-motion .opening-mask{visibility:visible!important;}
-.no-motion .hero-film{opacity:1!important;}
-
-/* V7: explicit SVG inverse mask, stationary video with native poster fallback. */
-#hero-video{opacity:1;}
-.opening-mask{overflow:hidden;}
+#opening-darkness{position:absolute;inset:-10%;background:#10110f;--logo-width:85vw;-webkit-mask-image:linear-gradient(#fff,#fff),url("assets/wyldcut-alpha-mask.png");-webkit-mask-size:100% 100%,var(--logo-width) auto;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-image:linear-gradient(#fff,#fff),url("assets/wyldcut-alpha-mask.png");mask-size:100% 100%,var(--logo-width) auto;mask-position:center;mask-repeat:no-repeat;mask-mode:alpha;mask-composite:exclude;}
