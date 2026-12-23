@@ -32,15 +32,19 @@ document.fonts?.ready.then(measureWork);
 
 // Keep one live video in a stationary full-screen layer.
 const heroVideo=$('#hero-video'),reelPreview=$('#reel-preview');
-const openingMask=$('.opening-mask'),openingLogo=$('#opening-logo-shape'),openingDarkness=$('#opening-darkness');
+const openingMask=$('.opening-mask'),openingDarkness=$('#opening-darkness');
 let openingWidth=innerWidth,openingHeight=innerHeight;
 function measureOpening(){openingWidth=$('.opening-pin').clientWidth;openingHeight=$('.opening-pin').clientHeight;dirty.add('opening');request();}
 addEventListener('resize',measureOpening);
+let lastMask='';
 function renderOpeningMask(p){
  const a=ease(range(p,.05,.38)),alpha=1-ease(range(p,.20,.48));
- const width=Math.min(openingWidth*(openingWidth<=720?.90:.85),1500),scale=width/600*(1+a*3.5);
- openingLogo.setAttribute('transform','translate('+openingWidth/2+' '+openingHeight/2+') rotate('+(-2*a)+') scale('+scale+') translate(-300 -71)');
- openingDarkness.setAttribute('opacity',String(alpha));
+ const width=Math.min(openingWidth*(openingWidth<=720?.90:.85),1500)*(1+a*3.5);
+ const key=width.toFixed(2)+':'+alpha.toFixed(4)+':'+a.toFixed(4);
+ if(key===lastMask)return;lastMask=key;
+ openingDarkness.style.setProperty('--logo-width',width.toFixed(2)+'px');
+ openingDarkness.style.transform='rotate('+(-2*a)+'deg)';
+ openingDarkness.style.opacity=String(alpha);
  openingMask.style.visibility=alpha<.005?'hidden':'visible';
 }
 const visibleSections=new Set(),blocked=new Set(),pending=new Set(),retryAfter=new WeakMap();
